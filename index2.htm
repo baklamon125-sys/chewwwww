@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสั่งอาหาร - ร้านชิวเกินไป</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff6b00; /* ส้ม */
+            --secondary: #ffcc00; /* เหลือง */
+            --dark-bg: #121212; /* ดำพื้นหลังหลัก */
+            --card-bg: #1e1e1e; /* ดำการ์ด */
+            --text-light: #ffffff;
+            --text-muted: #aaaaaa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            padding-bottom: 80px; /* เผื่อพื้นที่ให้ปุ่มตะกร้าด้านล่างมือถือ */
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1f1f1f 0%, #000000 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.2);
+        }
+
+        .logo-container img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            color: var(--secondary);
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Customer Info Form */
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #333;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(255, 107, 0, 0.4);
+        }
+
+        /* Navigation Category Tabs */
+        .category-nav {
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+            gap: 10px;
+        }
+
+        .category-nav::-webkit-scrollbar {
+            height: 5px;
+        }
+        .category-nav::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .cat-btn {
+            background: #222;
+            border: 1px solid #444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            color: black;
+            font-weight: bold;
+            border-color: var(--primary);
+        }
+
+        /* Menu Section */
+        .category-title {
+            color: var(--secondary);
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+            margin: 25px 0 15px 0;
+            font-size: 18px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .menu-item {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+            position: relative;
+        }
+
+        .menu-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .menu-details {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .menu-price {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Quantity Controls */
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            align-self: flex-end;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn.minus {
+            background: #444;
+        }
+
+        .qty-val {
+            font-weight: bold;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Floating Cart Bar Footer */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a1a;
+            border-top: 2px solid var(--primary);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+        }
+
+        .cart-info h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .cart-info p {
+            font-size: 20px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .btn-order {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: black;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.4);
+        }
+
+        /* Modal Summary & Receipt */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #fff;
+            color: #000;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        /* PDF Receipt Style */
+        #receipt-print {
+            padding: 10px;
+            background: #fff;
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px dashed #333;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .receipt-table th, .receipt-table td {
+            text-align: left;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        .receipt-table th:last-child, .receipt-table td:last-child {
+            text-align: right;
+        }
+        .receipt-total {
+            border-top: 2px dashed #333;
+            padding-top: 10px;
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+        }
+        .btn-close { background: #ddd; color: #333; }
+        .btn-submit-final { background: var(--primary); color: white; }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            border: 4px solid rgba(255,255,255,0.1);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <img src="https://th.postermywall.com/index.php/art/template/cbf13cfcd00cac0354b6d63ba88749d2/restaurant-logo-design-template" alt="โลโก้ร้าน ชิวเกินไป">
+        </div>
+        <h1>ร้านชิวเกินไป</h1>
+        <p>CHILL EXTREME RESTAURANT</p>
+    </header>
+
+    <div class="container">
+        <div class="info-card">
+            <div class="form-group">
+                <label><i class="fa-solid fa-chair"></i> เลือกโต๊ะอาหาร</label>
+                <select id="tableNumber" class="form-control">
+                    <option value="">-- กรุณาเลือกโต๊ะ --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-user"></i> ชื่อลูกค้า</label>
+                <input type="text" id="customerName" class="form-control" placeholder="กรอกชื่อของคุณ">
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-users"></i> จำนวนลูกค้า (ท่าน)</label>
+                <input type="number" id="customerCount" class="form-control" min="1" placeholder="เช่น 2">
+            </div>
+        </div>
+
+        <div class="category-nav">
+            <button class="cat-btn active" onclick="scrollToCategory('somtum')">ส้มตำ/ไก่ย่าง</button>
+            <button class="cat-btn" onclick="scrollToCategory('rice')">เมนูข้าว</button>
+            <button class="cat-btn" onclick="scrollToCategory('drinks')">เครื่องดื่ม & โปร</button>
+            <button class="cat-btn" onclick="scrollToCategory('snack')">ทานเล่น/กับแกล้ม</button>
+            <button class="cat-btn" onclick="scrollToCategory('raw')">เมนูดิบ</button>
+        </div>
+
+        <div id="menu-container">
+            </div>
+    </div>
+
+    <div class="cart-bar">
+        <div class="cart-info">
+            <h3>รวมทั้งสิ้น (<span id="cart-count">0</span> รายการ)</h3>
+            <p><span id="cart-total">0</span> บาท</p>
+        </div>
+        <button class="btn-order" onclick="openOrderSummary()">ดูรายการสั่งซื้อ</button>
+    </div>
+
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div id="receipt-print">
+                <div class="receipt-header">
+                    <h2>ร้านชิวเกินไป</h2>
+                    <p>ใบสรุปรายการอาหาร / Receipt</p>
+                    <p style="font-size: 12px; margin-top:5px;" id="receipt-date"></p>
+                    <div style="text-align: left; margin-top: 10px; font-size: 13px;">
+                        <p><strong>โต๊ะ:</strong> <span id="r-table"></span></p>
+                        <p><strong>ชื่อลูกค้า:</strong> <span id="r-name"></span></p>
+                        <p><strong>จำนวน:</strong> <span id="r-count"></span> ท่าน</p>
+                    </div>
+                </div>
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>รายการ</th>
+                            <th style="text-align: center;">จำนวน</th>
+                            <th>ราคา</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipt-items">
+                        </tbody>
+                </table>
+                <div class="receipt-total">
+                    ยอดรวมสุทธิ: <span id="r-total">0</span> บาท
+                </div>
+            </div>
+
+            <div class="spinner" id="submit-spinner"></div>
+
+            <div class="modal-actions">
+                <button class="btn-modal btn-close" onclick="closeModal()">กลับไปเลือกเพิ่ม</button>
+                <button class="btn-modal btn-submit-final" onclick="submitOrder()">ยืนยันสั่งอาหาร & โหลด PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลเมนูอาหารทั้งหมดตามที่กำหนด
+        const menuData = [
+            { id: 's1', name: 'ตำไทยรสเด็ด', price: 89, cat: 'somtum', img: 'https://fit-d.com/image_webp/f?src=./uploads/food/88fac251e665673fe8ca06c9e1cd8d61.jpg' },
+            { id: 's2', name: 'ตำป่า', price: 75, cat: 'somtum', img: 'https://img.wongnai.com/p/1920x0/2022/05/08/f32723b8c8244e94875bd23ba87cd97b.jpg' },
+            { id: 's3', name: 'ตำปูปลาร้า', price: 75, cat: 'somtum', img: 'https://img.kapook.com/u/2016/surauch/cook1/j1_1.jpg' },
+            { id: 's4', name: 'ตำทะเล', price: 120, cat: 'somtum', img: 'https://img.wongnai.com/p/1920x0/2021/02/01/5b78e66aa86145eeb6c67e9b89cc8292.jpg' },
+            { id: 's5', name: 'เหลาทะเล', price: 180, cat: 'somtum', img: 'https://img.wongnai.com/p/1920x0/2020/10/07/c9ce65b39f204107994a73763267b361.jpg' },
+            { id: 's6', name: 'ไก่ย่าง', price: 80, cat: 'somtum', img: 'https://food.mthai.com/app/uploads/2018/12/Grilled-Chicken-with-Turmeric.jpg' },
+            
+            { id: 'r1', name: 'ข้าวเหนียว', price: 15, cat: 'rice', img: 'https://ruklean.com/wp-content/uploads/2019/10/sticky-rice.jpg' },
+            { id: 'r2', name: 'ข้าวสวย', price: 10, cat: 'rice', img: 'https://png.pngtree.com/thumb_back/fh260/background/20220718/pngtree-a-bowl-of-rice-on-a-blank-canvas-photo-image_26815234.jpg' },
+            { id: 'r3', name: 'ข้าวกระเพราหมูสับ', price: 65, cat: 'rice', img: 'https://www.thammculture.com/pork-basil-stir-fry/?srsltid=AfmBOoorOTIVoc7qFW6_MAVCnn3xyqZiDxABcB4Eliel-Tdq_4CRWQdV' },
+            { id: 'r4', name: 'ข้าวกระเพราหมูกรอบ', price: 75, cat: 'rice', img: 'https://i.pinimg.com/736x/ec/1a/0d/ec1a0dfab69724f8188ab1bdebead297.jpg' },
+            { id: 'r5', name: 'ข้าวผัดหมู', price: 55, cat: 'rice', img: 'https://i.ytimg.com/vi/rlf0tRuSToo/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAxIeEkdvQrcbC047u2qCk0DSRw5g' },
+            { id: 'r6', name: 'ข้าวผัดกุ้ง', price: 75, cat: 'rice', img: 'https://api2.krua.co/wp-content/uploads/2025/01/RT1863_SEOImage_1200x630.jpg' },
+
+            { id: 'd1', name: 'โค้ก', price: 30, cat: 'drinks', img: 'https://ustatic.priceza.com/img/productgroup/74146-1-l.jpg' },
+            { id: 'd2', name: 'น้ำเปล่า', price: 10, cat: 'drinks', img: 'https://img.th.my-best.com/product_images/d68638208391099f2dc353bffc6ab717.jpeg?ixlib=rails-4.3.1&q=70&lossless=0&w=800&h=800&fit=clip&s=7845671ef59dc1c5f371e538e82e78c3' },
+            { id: 'd3', name: 'น้ำแข็ง', price: 15, cat: 'drinks', img: 'https://ice-maker.happycool-th.com/wp-content/uploads/2023/09/blog-7.jpeg' },
+            { id: 'd4', name: 'เบียร์ช้าง (ขวด)', price: 70, cat: 'drinks', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtkoZ959kt3yZWZNwvlFQJXuB4gI3xwNzEBw&s' },
+            { id: 'd5', name: 'เบียร์ลีโอ (ขวด)', price: 70, cat: 'drinks', img: 'https://whisky4.com/wp-content/uploads/leo-430x430.jpg' },
+            { id: 'd6', name: 'เบียร์สิงห์ (ขวด)', price: 75, cat: 'drinks', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Singha_Beer.jpg/250px-Singha_Beer.jpg' },
+            { id: 'p1', name: 'โปรเบียร์ช้าง (3 ขวด)', price: 189, cat: 'drinks', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtkoZ959kt3yZWZNwvlFQJXuB4gI3xwNzEBw&s' },
+            { id: 'p2', name: 'โปรเบียร์ลีโอ (3 ขวด)', price: 189, cat: 'drinks', img: 'https://whisky4.com/wp-content/uploads/leo-430x430.jpg' },
+            { id: 'p3', name: 'โปรเบียร์สิงห์ (3 ขวด)', price: 219, cat: 'drinks', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Singha_Beer.jpg/250px-Singha_Beer.jpg' },
+
+            { id: 'sn1', name: 'เฟรนฟราย', price: 60, cat: 'snack', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGk5JN6FNMxRC8cgqqjvvcGwiOSKkF9ump1w&s' },
+            { id: 'sn2', name: 'นักเกต', price: 60, cat: 'snack', img: 'https://img.pikbest.com/wp/202345/chicken-nuggets-the-are-small_9613607.jpg!w700wp' },
+            { id: 'sn3', name: 'นักเกตปลา', price: 60, cat: 'snack', img: 'https://st.depositphotos.com/1804893/3478/i/450/depositphotos_34789723-stock-photo-fried-nuggets.jpg' },
+            { id: 'sn4', name: 'ยำสามกรอบ', price: 80, cat: 'snack', img: 'https://i.ytimg.com/vi/Zt4Ro0si4bw/sddefault.jpg' },
+            { id: 'sn5', name: 'ต้มไก่บ้าน', price: 120, cat: 'snack', img: 'https://i.ytimg.com/vi/xak2qkcVbCg/maxresdefault.jpg' },
+            { id: 'sn6', name: 'กุ้งแช่', price: 120, cat: 'snack', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaejYyMkPTyD_67Uqwmbgkxs5AUaEbTCB7tw&s' },
+
+            { id: 'raw1', name: 'หอยแครง', price: 150, cat: 'raw', img: 'https://aowtakiabseafood.com/wp-content/uploads/2023/08/3-3-300x300.png' },
+            { id: 'raw2', name: 'ซาชิมิแซมม่อน', price: 169, cat: 'raw', img: 'https://1376delivery.com/productimages/3893_PARTY%20SALMON%20SASHIMI%2010%20Pcs..jpg' },
+            { id: 'raw3', name: 'ซาชิมิทูน่า', price: 179, cat: 'raw', img: 'https://media-cdn.tripadvisor.com/media/photo-s/0b/04/ee/c4/caption.jpg' },
+            { id: 'raw4', name: 'ซอยจุ๊', price: 169, cat: 'raw', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS22Gn-dzn10PsXE054cy-YulZMm-ZWLGWfeA&s' }
+        ];
+
+        const catNames = {
+            somtum: 'หมวดส้มตำ / ไก่ย่าง',
+            rice: 'หมวดเมนูข้าว',
+            drinks: 'หมวดเครื่องดื่ม & โปรโมชั่น',
+            snack: 'หมวดทานเล่น + กับแกล้ม',
+            raw: 'หมวดเมนูดิบ'
+        };
+
+        let cart = {};
+
+        // นำ URL Web App จาก Google Apps Script มาใส่ตรงนี้หลังจากทำการ Deploy
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPgkpe4YESqFMB2_Y8gwHCmKjwjMEhseQwpG2gCiyQz5Ct16lOtJ2xt7THNwzVC_1JvQ/exec";
+
+        window.onload = function() {
+            generateTables();
+            renderMenu();
+        };
+
+        function generateTables() {
+            const select = document.getElementById('tableNumber');
+            for(let i=1; i<=10; i++) {
+                let opt = document.createElement('option');
+                opt.value = 'A' + i; opt.innerText = 'โต๊ะ A' + i;
+                select.appendChild(opt);
+            }
+            for(let i=1; i<=10; i++) {
+                let opt = document.createElement('option');
+                opt.value = 'B' + i; opt.innerText = 'โต๊ะ B' + i;
+                select.appendChild(opt);
+            }
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = '';
+
+            const groups = ['somtum', 'rice', 'drinks', 'snack', 'raw'];
+            groups.forEach(cat => {
+                let section = document.createElement('section');
+                section.id = cat;
+                
+                let title = document.createElement('h2');
+                title.className = 'category-title';
+                title.innerText = catNames[cat];
+                section.appendChild(title);
+
+                let grid = document.createElement('div');
+                grid.className = 'menu-grid';
+
+                const items = menuData.filter(i => i.cat === cat);
+                items.forEach(item => {
+                    grid.innerHTML += `
+                        <div class="menu-item">
+                            <img src="${item.img}" class="menu-img" alt="${item.name}">
+                            <div class="menu-details">
+                                <div class="menu-name">${item.name}</div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                    <span class="menu-price">${item.price} บาท</span>
+                                    <div class="qty-controls">
+                                        <button class="qty-btn minus" onclick="updateQty('${item.id}', -1)">-</button>
+                                        <span class="qty-val" id="qty-${item.id}">0</span>
+                                        <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        function scrollToCategory(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function updateQty(id, change) {
+            if (!cart[id]) cart[id] = 0;
+            cart[id] += change;
+            if (cart[id] <= 0) delete cart[id];
+            
+            document.getElementById(`qty-${id}`).innerText = cart[id] || 0;
+            calculateTotal();
+        }
+
+        let globalTotal = 0;
+        function calculateTotal() {
+            let total = 0;
+            let count = 0;
+            for (let id in cart) {
+                let item = menuData.find(m => m.id === id);
+                total += item.price * cart[id];
+                count += cart[id];
+            }
+            globalTotal = total;
+            document.getElementById('cart-count').innerText = count;
+            document.getElementById('cart-total').innerText = total;
+        }
+
+        function openOrderSummary() {
+            const table = document.getElementById('tableNumber').value;
+            const name = document.getElementById('customerName').value;
+            const count = document.getElementById('customerCount').value;
+
+            if(!table || !name || !count) {
+                alert('กรุณากรอกข้อมูล โต๊ะ, ชื่อ และจำนวนลูกค้าให้ครบถ้วนก่อนสั่งอาหารนะครับ 🧡');
+                return;
+            }
+            if(Object.keys(cart).length === 0) {
+                alert('ยังไม่ได้เลือกอาหารใส่ตะกร้าเลยครับ 😋');
+                return;
+            }
+
+            document.getElementById('r-table').innerText = table;
+            document.getElementById('r-name').innerText = name;
+            document.getElementById('r-count').innerText = count;
+            document.getElementById('receipt-date').innerText = new Date().toLocaleString('th-TH');
+
+            let itemsHtml = '';
+            for (let id in cart) {
+                let item = menuData.find(m => m.id === id);
+                itemsHtml += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td style="text-align:center;">x${cart[id]}</td>
+                        <td>${item.price * cart[id]} บ.</td>
+                    </tr>
+                `;
+            }
+            document.getElementById('receipt-items').innerHTML = itemsHtml;
+            document.getElementById('r-total').innerText = globalTotal;
+
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function submitOrder() {
+            const table = document.getElementById('tableNumber').value;
+            const name = document.getElementById('customerName').value;
+            const count = document.getElementById('customerCount').value;
+
+            let orderDetails = [];
+            for (let id in cart) {
+                let item = menuData.find(m => m.id === id);
+                orderDetails.push(`${item.name} (${cart[id]})`);
+            }
+
+            const payload = {
+                table: table,
+                name: name,
+                customerCount: count,
+                orders: orderDetails.join(', '),
+                totalPrice: globalTotal
+            };
+
+            document.getElementById('submit-spinner').style.display = 'block';
+
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                const element = document.getElementById('receipt-print');
+                const opt = {
+                    margin:       10,
+                    filename:     `Receipt_${table}_${name}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2 },
+                    jsPDF:        { unit: 'mm', format: 'a5', orientation: 'portrait' }
+                };
+                
+                html2pdf().from(element).set(opt).save().then(() => {
+                    alert('🎉 สั่งอาหารสำเร็จแล้ว! ระบบบันทึกลงชีตและดาวน์โหลดใบเสร็จให้เรียบร้อยครับ');
+                    cart = {};
+                    renderMenu();
+                    calculateTotal();
+                    closeModal();
+                    document.getElementById('customerName').value = '';
+                    document.getElementById('customerCount').value = '';
+                    document.getElementById('tableNumber').value = '';
+                    document.getElementById('submit-spinner').style.display = 'none';
+                });
+            })
+            .catch(err => {
+                alert('เกิดข้อผิดพลาดในการส่งข้อมูล');
+                console.error(err);
+                document.getElementById('submit-spinner').style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html>
